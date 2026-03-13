@@ -1,0 +1,71 @@
+```html
+<!DOCTYPE html>
+<!-- Define que el documento usa HTML5 -->
+
+<html lang="es">
+<!-- Indica que el idioma principal de la página es español -->
+
+<head>
+
+<meta charset="UTF-8">
+<!-- Permite usar caracteres especiales como ñ, tildes, etc -->
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Hace que la página sea responsiva en celulares y tablets -->
+
+<title>Explorador TMDB</title>
+<!-- Título que aparece en la pestaña del navegador -->
+
+<link rel="stylesheet" href="style.css">
+<!-- Conecta el archivo CSS donde está el diseño de la página -->
+
+</head>
+
+<body>
+
+<header>
+<!-- Encabezado principal de la página -->
+
+<h1>Band of Brothers</h1>
+<!-- Título de la serie que se está explorando -->
+
+<p>Información completa de la serie</p>
+<!-- Descripción breve del contenido de la página -->
+
+</header>
+
+<nav>
+<!-- Barra de navegación con botones para consultar diferentes datos -->
+
+<button onclick="cargarSerie()">Información</button>
+<!-- Llama la función que carga la información básica de la serie -->
+
+<button onclick="detallesSerie()">Detalles</button>
+<!-- Ejecuta una función que muestra información más completa -->
+
+<button onclick="temporadasEpisodios()">Temporadas</button>
+<!-- Muestra las temporadas y episodios de la serie -->
+
+<button onclick="actoresSerie()">Actores</button>
+<!-- Obtiene y muestra el elenco principal -->
+
+<button onclick="recomendacionesSerie()">Recomendaciones</button>
+<!-- Muestra series similares recomendadas -->
+
+</nav>
+
+<main>
+<!-- Contenedor principal donde se mostrarán los resultados -->
+
+<div id="resultado"></div>
+<!-- Aquí JavaScript insertará dinámicamente la información de la API -->
+
+</main>
+
+<script src="script.js"></script>
+<!-- Conecta el archivo JavaScript que consume la API y muestra los datos -->
+
+</body>
+
+</html>
+```
