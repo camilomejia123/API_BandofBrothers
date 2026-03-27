@@ -7,6 +7,16 @@
   <meta name="description"
     content="Explora toda la información de Band of Brothers: episodios, actores, temporadas y más.">
   <title>Band of Brothers · Explorador</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#c0a060">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BoB Explorer">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -30,6 +40,88 @@
   </main>
 
   <script src="script.js"></script>
+
+  <!-- Banner de instalación PWA -->
+  <div id="install-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #c0a060;border-radius:14px;padding:14px 22px;align-items:center;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:9999;max-width:360px;width:92%">
+    <img src="icons/icon-192.png" style="width:42px;height:42px;border-radius:10px;flex-shrink:0" alt="BoB">
+    <div style="flex:1;min-width:0">
+      <p style="margin:0;font-size:13px;font-weight:600;color:#f1f5f9">Instalar Band of Brothers</p>
+      <p id="install-hint" style="margin:3px 0 0;font-size:11px;color:#94a3b8;line-height:1.4">Agrega la app a tu pantalla de inicio</p>
+    </div>
+    <button id="install-btn" style="background:#c0a060;color:#0a0f1e;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0">Instalar</button>
+    <button id="install-close" style="background:none;border:none;color:#64748b;font-size:20px;cursor:pointer;line-height:1;flex-shrink:0">×</button>
+  </div>
+
+  <script>
+    // ── Registro del Service Worker ──────────────────────────
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[PWA] SW registrado:', reg.scope))
+          .catch(err => console.warn('[PWA] Error SW:', err));
+      });
+    }
+
+    // ── Helpers ──────────────────────────────────────────────
+    const isStandalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isAndroid = () => /android/i.test(navigator.userAgent);
+
+    const banner      = document.getElementById('install-banner');
+    const installBtn  = document.getElementById('install-btn');
+    const installHint = document.getElementById('install-hint');
+    const closeBtn    = document.getElementById('install-close');
+
+    function showBanner() {
+      if (isStandalone()) return; // ya está instalada
+      banner.style.display = 'flex';
+    }
+
+    function hideBanner() {
+      banner.style.display = 'none';
+    }
+
+    closeBtn.addEventListener('click', hideBanner);
+
+    // ── Android / Chrome / Edge — beforeinstallprompt ─────────
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.textContent = 'Instalar';
+      installHint.textContent = 'Agrega la app a tu pantalla de inicio';
+      showBanner();
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log('[PWA] Resultado:', outcome);
+      deferredPrompt = null;
+      hideBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      console.log('[PWA] App instalada.');
+      hideBanner();
+    });
+
+    // ── iOS Safari — instrucciones manuales ───────────────────
+    window.addEventListener('load', () => {
+      if (!isStandalone() && isIOS()) {
+        installBtn.style.display = 'none'; // no hay API nativa en iOS
+        installHint.innerHTML =
+          'Toca <strong style="color:#c0a060">Compartir</strong> ↑ y luego ' +
+          '<strong style="color:#c0a060">"Añadir a pantalla de inicio"</strong>';
+        showBanner();
+      }
+    });
+  </script>
 
 </body>
 
