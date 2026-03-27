@@ -111,15 +111,27 @@
       hideBanner();
     });
 
-    // ── iOS Safari — instrucciones manuales ───────────────────
+    // ── Fallback Universal (iOS, HarmonyOS, navegadores alternativos) ──
     window.addEventListener('load', () => {
-      if (!isStandalone() && isIOS()) {
-        installBtn.style.display = 'none'; // no hay API nativa en iOS
-        installHint.innerHTML =
-          'Toca <strong style="color:#c0a060">Compartir</strong> ↑ y luego ' +
-          '<strong style="color:#c0a060">"Añadir a pantalla de inicio"</strong>';
+      // Esperamos 2 segundos para ver si el navegador dispara beforeinstallprompt
+      setTimeout(() => {
+        if (isStandalone()) return; // App ya instalada
+        if (deferredPrompt) return; // Navegador soporta API nativa y ya mostró/mostrará su prompt
+
+        // Si el navegador no soporta la API nativa (DuckDuckGo, Midori, SeaMonkey, Safari, etc.)
+        installBtn.style.display = 'none'; // El botón nativo no sirve
+        
+        if (isIOS()) {
+          installHint.innerHTML =
+            'Toca <strong style="color:#c0a060">Compartir</strong> ↑ y luego ' +
+            '<strong style="color:#c0a060">"Añadir a pantalla de inicio"</strong>';
+        } else {
+          // Fallback para resto de dispositivos / navegadores (HarmonyOS, navegadores PC raros, Android TV sin Chrome)
+          installHint.innerHTML =
+            'Ve al <strong style="color:#c0a060">Menú (⋮/☰)</strong> y selecciona <strong style="color:#c0a060">"Añadir a pantalla"</strong> o "Añadir atajo".';
+        }
         showBanner();
-      }
+      }, 2500);
     });
   </script>
 

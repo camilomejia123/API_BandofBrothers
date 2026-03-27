@@ -714,3 +714,46 @@ main {
     text-align: center;
   }
 }
+
+/* ── TV / PANTALLAS GRANDES ──────────────────────── */
+@media (min-width: 1600px) {
+  main {
+    max-width: 1800px;
+    padding: 60px 40px;
+  }
+  header h1 {
+    font-size: clamp(80px, 8vw, 110px);
+  }
+  .card-serie {
+    max-width: 1200px;
+    gap: 60px;
+    padding: 50px;
+  }
+  .card-serie img {
+    width: 320px;
+    height: 480px;
+  }
+  .card-serie-info h2 {
+    font-size: 42px;
+  }
+  .card-serie-info p {
+    font-size: 18px;
+    line-height: 1.8;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 32px;
+  }
+  .actor-img-wrap img, .no-photo {
+    height: 420px;
+  }
+  .episode-still, .episode-still-placeholder {
+    height: 250px;
+  }
+  .episode-body h3 {
+    font-size: 20px;
+  }
+  .episode-body p {
+    font-size: 16px;
+  }
+}
